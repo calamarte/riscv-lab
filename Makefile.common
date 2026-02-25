@@ -1,0 +1,34 @@
+# Makefile.common - Incluir desde cada directorio de ejercicios/soluciones
+#
+# Uso:
+#   make run-NOMBRE     Ensambla, enlaza y ejecuta NOMBRE.s
+#   make NOMBRE         Solo ensambla y enlaza NOMBRE.s
+#   make clean          Limpia archivos generados
+
+PREFIX  ?= riscv64-linux-gnu-
+AS       = $(PREFIX)as
+LD       = $(PREFIX)ld
+ASFLAGS  = -march=rv32i -mabi=ilp32
+LDFLAGS  = -m elf32lriscv
+QEMU     = qemu-riscv32
+
+SRCS     = $(wildcard *.s)
+OBJS     = $(SRCS:.s=.o)
+BINS     = $(SRCS:.s=)
+
+%.o: %.s
+	$(AS) $(ASFLAGS) -o $@ $<
+
+%: %.o
+	$(LD) $(LDFLAGS) -o $@ $<
+
+run-%: %
+	@$(QEMU) ./$< ; echo "Exit code: $$?"
+
+all: $(BINS)
+
+clean:
+	rm -f $(OBJS) $(BINS)
+
+.PHONY: all clean
+.PRECIOUS: %.o
